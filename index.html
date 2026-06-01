@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Impacts of Paradise Pond Maintenance on the Downstream Mill River</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+  <header class="hero">
+    <nav class="topbar">
+      <div class="brand">CSC 235 Final Project</div>
+      <div class="team">Alina ~ Meron ~ Tomoko</div>
+    </nav>
+
+    <section class="hero-content">
+      <p class="eyebrow">Visual Analytics for Environmental Data</p>
+      <h1>Who is in Paradise Pond?</h1>
+
+      <p class="subtitle">
+        Explore how upstream and downstream river conditions relate to macroinvertebrate feeding groups.
+      </p>
+
+      <p class="intro">
+        This dashboard compares pH, conductivity, flow, and density across season, period,
+        and location using data from the Mill River and Paradise Pond.
+      </p>
+    </section>
+  </header>
+
+  <main>
+    <section class="section compact-section">
+      <p class="section-label">Quick Context</p>
+      <h2>What this dashboard helps you compare</h2>
+
+      <div class="quick-facts">
+        <div class="fact-card">
+          <h3>Sites</h3>
+          <p><span class="dot upstream"></span> Upstream = control</p>
+          <p><span class="dot downstream"></span> Downstream = impact</p>
+        </div>
+
+        <div class="fact-card">
+          <h3>Time</h3>
+          <p>Summer and Fall</p>
+          <p>2019 = Before</p>
+          <p>2020–2024 = After</p>
+        </div>
+
+        <div class="fact-card">
+          <h3>Variables</h3>
+          <p>pH</p>
+          <p>Conductivity</p>
+          <p>Flow</p>
+          <p>Density</p>
+        </div>
+      </div>
+    </section>
+    <section class="section study-area-section">
+  <p class="section-label">Study Area</p>
+  <h2>Where are the sampling sites?</h2>
+  <p class="dashboard-note">
+    The dashboard compares an upstream control site and a downstream impact site around Paradise Pond.
+  </p>
+
+  <div class="study-area-card">
+    <div class="study-area-image-wrap">
+      <img
+        src="map.png"
+        alt="Map of Paradise Pond and the Mill River showing the upstream riffle, downstream riffle, and Paradise Pond"
+        class="study-area-image"
+      />
+    </div>
+
+    <div class="study-area-caption">
+      <div class="site-key">
+        <span class="site-chip upstream-chip">Upstream</span>
+        <span class="site-chip downstream-chip">Downstream</span>
+      </div>
+      <p>
+        This map provides spatial context for the dashboard. Use it to orient the upstream
+        and downstream sampling locations before comparing the charts below.
+      </p>
+    </div>
+  </div>
+</section>
+    <section id="dashboard" class="section">
+      <p class="section-label">Interactive Dashboard</p>
+      <h2>Compare environmental conditions and feeding groups</h2>
+
+      <p class="dashboard-note">
+        Start by choosing a season, period, or feeding group. Then compare upstream and
+        downstream across all three views.
+      </p>
+
+      <div class="chart-controls">
+        <div class="control-group">
+          <label for="seasonFilter"><strong>Season:</strong></label>
+          <select id="seasonFilter" aria-label="Filter by season">
+            <option value="All">All</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="periodFilter"><strong>Period:</strong></label>
+          <select id="periodFilter" aria-label="Filter by period">
+            <option value="All">All</option>
+            <option value="Before">Before</option>
+            <option value="After">After</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="ffgFilter"><strong>Feeding group:</strong></label>
+          <select id="ffgFilter" aria-label="Filter by feeding group">
+            <option value="All">All</option>
+          </select>
+        </div>
+
+        <button id="resetBtn" type="button" aria-label="Reset all dashboard filters">Reset</button>
+      </div>
+
+      <div id="statusMessage" class="status-message" aria-live="polite">Loading data...</div>
+
+      <div class="dashboard-grid">
+        <div class="viz-card">
+          <div class="viz-header">
+            <h3>pH vs Density by Feeding Group</h3>
+            <p>Compare pH and macroinvertebrate density across feeding groups</p>
+          </div>
+          <div class="viz-box" id="graph1"></div>
+          <div class="viz-notes">
+            <p><strong>Encoding:</strong> x = pH, y = density, color/shape = location</p>
+          </div>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-header">
+            <h3>Conductivity vs Density by Feeding Group</h3>
+            <p>Compare conductivity and macroinvertebrate density across feeding groups</p>
+          </div>
+          <div class="viz-box" id="graph2"></div>
+          <div class="viz-notes">
+            <p><strong>Encoding:</strong> x = conductivity, y = density, color/shape = location</p>
+          </div>
+        </div>
+
+        <div class="viz-card full-width">
+          <div class="viz-header">
+            <h3>Average Density by Feeding Group and Location</h3>
+            <p>Grouped comparison of average density for each feeding group</p>
+          </div>
+          <div class="viz-box large-box" id="graph3"></div>
+          <div class="viz-notes">
+            <p><strong>Encoding:</strong> x = feeding group, y = average density, color = location</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="tooltip" class="tooltip hidden"></div>
+    </section>
+
+    <section class="section alt compact-section">
+      <p class="section-label">Reading the Views</p>
+      <h2>What to look for</h2>
+
+      <div class="quick-facts">
+        <div class="fact-card">
+          <h3>Graph 1</h3>
+          <p>How density changes across pH values</p>
+        </div>
+
+        <div class="fact-card">
+          <h3>Graph 2</h3>
+          <p>How density changes across conductivity values</p>
+        </div>
+
+        <div class="fact-card">
+          <h3>Graph 3</h3>
+          <p>How average density differs by feeding group and location</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+
+  <script src="index.js"></script>
+</body>
+</html>
